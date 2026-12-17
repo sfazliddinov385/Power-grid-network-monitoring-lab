@@ -4,7 +4,7 @@ This lab checks which connections in a power-grid network are visible to securit
 
 The network map is fictional. The traffic recordings come from published research labs. The lab reads those recordings offline, so you can investigate an alert without connecting to power equipment.
 
-**[Open the dashboard](https://sfazliddinov385.github.io/GridScope/)** — start with **Sensor coverage** to see which devices a sensor can monitor. Then open **Packet replay** to see what GridScope found in the recordings. You can explore both in your browser.
+**[Open the dashboard](https://sfazliddinov385.github.io/Power-grid-network-monitoring-lab/)** — start with **Sensor coverage** to see which devices a sensor can monitor. Then open **Packet replay** to see what GridScope found in the recordings. You can explore both in your browser.
 
 ## One alert, from start to finish
 
@@ -23,13 +23,13 @@ An analyst can open the saved packet, verify its digital fingerprint (SHA-256), 
 | Normal traffic | Three separate recordings of normal traffic produced zero alerts across 99 one-second periods. |
 | A burst of requests | The statistical detector missed both Modbus floods. A separate rule that checks for a sustained rise in requests caught both. Modbus is the other industrial protocol in the lab. |
 
-These results apply to the recordings included here. The dashboard shows results for each file, and the source notes identify the researchers who captured the traffic. [Replay results](https://sfazliddinov385.github.io/GridScope/#replay) · [Data sources and licenses](ATTRIBUTION.md)
+These results apply to the recordings included here. The dashboard shows results for each file, and the source notes identify the researchers who captured the traffic. [Replay results](https://sfazliddinov385.github.io/Power-grid-network-monitoring-lab/#replay) · [Data sources and licenses](ATTRIBUTION.md)
 
 ## What happens when a sensor is missing?
 
 The operator’s workstation sends data to a server that stores operating history. Both run on the same physical computer, so the traffic stays inside it. In the drill, we turned off the virtual sensor that watches that connection. The lab named the missing connection, `history-feed`, and failed the check. Coverage dropped from 12 connections to 11.
 
-The proposed fix changed one setting to turn the sensor back on. The lab tested the change, confirmed coverage was back to 12, and opened a draft pull request. A person decides whether to apply it. [See the failed check](https://github.com/sfazliddinov385/GridScope/actions/runs/46108034869) · [See the tested fix](https://github.com/sfazliddinov385/GridScope/pull/1)
+The proposed fix changed one setting to turn the sensor back on. The lab tested the change, confirmed coverage was back to 12, and opened a draft pull request. A person decides whether to apply it. [See the failed check](https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab/actions/runs/46108034869) · [See the tested fix](https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab/pull/1)
 
 ## Architecture
 
@@ -107,8 +107,8 @@ NERC CIP-015 covers monitoring inside certain power-system networks. The lab mod
 
 | Requirement | What you can check |
 | --- | --- |
-| R1.1 · Collect traffic | Each connection has a reason to monitor it and a record of which sensor can see it. [Network map and milestone selector](https://sfazliddinov385.github.io/GridScope/#coverage) |
-| R1.2 · Detect unusual activity | Each recording has measured results from the protocol and traffic-rate checks. [Replay results](https://sfazliddinov385.github.io/GridScope/#replay) |
+| R1.1 · Collect traffic | Each connection has a reason to monitor it and a record of which sensor can see it. [Network map and milestone selector](https://sfazliddinov385.github.io/Power-grid-network-monitoring-lab/#coverage) |
+| R1.2 · Detect unusual activity | Each recording has measured results from the protocol and traffic-rate checks. [Replay results](https://sfazliddinov385.github.io/Power-grid-network-monitoring-lab/#replay) |
 | R1.3 · Evaluate an alert | A case summary identifies the packet, the concern and the next question for an operator. A person decides how to respond. [Example summary](docs/evidence/ollama-cold-restart.json) |
 | R2 · Keep evidence | The case retains the packets and the review decision, including after closure. [Evidence storage code](scripts/evidence_locker.py) |
 | R3 · Protect evidence | A reviewer can verify packet hashes. A separately stored, trusted checkpoint also lets them detect if the entire case store was rolled back. [Integrity tests](tests/test_evidence_integrity.py) |
@@ -124,7 +124,7 @@ The lab trains its statistical detector, an Isolation Forest, on recordings of n
 
 In the first Modbus flood, the rules flagged 381 write requests from an unapproved computer. In a separate recording, they flagged 286 reads from an unapproved computer and allowed four reads from an approved one. A single packet can match more than one rule. The dashboard counts distinct packets separately from rule matches. [Measured results](docs/status.json)
 
-MITRE ATT&CK for ICS is a catalog of techniques used against industrial systems. The lab maps its protocol rules to four techniques. Two appeared in these recordings. The dashboard identifies the other two as rules with no recorded match. [Coverage map](https://sfazliddinov385.github.io/GridScope/#attack) · [Download the Navigator layer](https://sfazliddinov385.github.io/GridScope/attack-ics-layer.json)
+MITRE ATT&CK for ICS is a catalog of techniques used against industrial systems. The lab maps its protocol rules to four techniques. Two appeared in these recordings. The dashboard identifies the other two as rules with no recorded match. [Coverage map](https://sfazliddinov385.github.io/Power-grid-network-monitoring-lab/#attack) · [Download the Navigator layer](https://sfazliddinov385.github.io/Power-grid-network-monitoring-lab/attack-ics-layer.json)
 
 </details>
 

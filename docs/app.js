@@ -1,6 +1,6 @@
 "use strict";
 
-const repo = "https://github.com/sfazliddinov385/GridScope";
+const repo = "https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab";
 const byId = id => document.getElementById(id);
 const recordingNames = {
   "modbus/holdout.pcap": "Normal polling",

@@ -10,7 +10,8 @@ from scripts.validate_topology import REFERENCE, ROOT, YEARS, evaluate, load_yam
 
 
 DOCS = ROOT / "docs"
-ASSETS = ("index.html", "styles.css", "app.js", "coverage.css", "coverage.js")
+ASSETS = ("index.html", "styles.css", "app.js", "coverage.css", "coverage.js",
+          "barlow-400.woff2", "barlow-600.woff2", "barlow-condensed-600.woff2")
 RECEIPTS = ("ollama-cold-restart", "ollama-packet-note", "cloudflare-cold-restart",
             "cloudflare-sensor-repair", "cloudflare-gateway-controls")
 

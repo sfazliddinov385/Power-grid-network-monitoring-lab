@@ -133,7 +133,7 @@ jobs:
                   if json.loads(read("attack-ics-layer.json"))["domain"] != "ics-attack":
                       raise ValueError("Incorrect Navigator domain")
                   with urlopen(base, timeout=15) as response:
-                      assert response.status == 200 and b"GridScope" in response.read()
+                      assert response.status == 200 and b"Power grid network monitoring lab" in response.read()
                   print("Verified public dashboard HTTP 200, data, assets, and layer for", revision, base)
                   break
               except (URLError, OSError, ValueError, KeyError, AssertionError) as error:

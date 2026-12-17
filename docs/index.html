@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="See which power-grid connections have sensors and which commands raised alerts in recorded lab traffic.">
-  <meta name="theme-color" content="#faf9f6">
-  <title>GridScope | Power-grid lab results</title>
+  <meta name="theme-color" content="#d8dce0">
+  <title>Power grid network monitoring lab | Results</title>
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="coverage.css">
   <script defer src="coverage.js"></script><script defer src="app.js"></script>
 </head>
@@ -13,7 +13,7 @@
   <a class="skip" href="#main">Skip to results</a>
   <header>
     <div class="bar">
-      <a class="brand" href="#main">GridScope</a>
+      <a class="brand" href="#main">Power grid network monitoring lab</a>
       <nav aria-label="Jump to a section"><a href="#coverage">Sensor map</a><a href="#replay">Recordings</a><a href="#evidence">Evidence</a></nav>
       <a class="repo-link" href="https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab">GitHub</a>
     </div>
@@ -22,25 +22,27 @@
     <div class="hero">
       <div>
         <h1>What the sensors saw</h1>
-        <p class="intro">GridScope checks where sensors can see traffic on a fictional power-grid network. It also reads real recordings from research labs and saves the packets that triggered an alert.</p>
+        <p class="intro">This lab checks where sensors can see traffic on a fictional power-grid network. It also reads real recordings from research labs and saves the packets that triggered an alert.</p>
         <a class="text-link" href="#replay">See the recordings</a>
+        <div id="metrics" class="metrics" aria-label="Test results"></div>
       </div>
       <aside class="case-note" aria-labelledby="case-title">
         <h2 id="case-title">One restart request</h2>
         <p>A computer asked a device to restart. The lab rules didn’t give that computer permission.</p>
+        <div class="lanes" aria-hidden="true"><span><i>Computer</i><i>Device</i></span></div>
         <ol class="packet-list">
-          <li><span>Packet 1</span><b>Restart command</b><em>Alert</em></li>
-          <li><span>Packet 2</span><b>Device replied</b><span>No alert</span></li>
+          <li class="to-device"><span class="pk">Packet 1</span><span class="track"><b>Restart command</b><span class="sr"> from the computer to the device</span></span><em>Alert</em></li>
+          <li class="to-computer"><span class="pk">Packet 2</span><span class="track"><b>Device replied</b><span class="sr"> to the computer</span></span><span class="quiet">No alert</span></li>
         </ol>
         <a href="evidence/ollama-cold-restart.json">Open the case record</a>
       </aside>
     </div>
-    <div id="metrics" class="metrics" aria-label="Test results"></div>
     <noscript><p>Enable JavaScript to use the filters, or <a href="status.json">read the results file</a>.</p></noscript>
     <p id="error" role="alert" hidden></p>
 
     <section id="coverage" aria-labelledby="coverage-heading">
-      <h2 id="coverage-heading">Sensor coverage</h2>
+      <div class="titlebar"><h2 id="coverage-heading">Sensor coverage</h2></div>
+      <div class="display">
       <p class="lead">Where could a command go unseen? Choose a number on the map to see which devices talk to each other and which sensor watches them.</p>
       <div id="sensor-map"></div>
       <details>
@@ -48,15 +50,17 @@
         <p>The lab uses the NERC CIP-015 monitoring schedule to decide which connections to check each year. Each total includes the earlier years. These counts describe the lab network.</p>
         <div id="milestones" class="milestones"></div>
       </details>
+      </div>
     </section>
 
     <section id="replay" aria-labelledby="replay-heading">
-      <div class="section-title">
+      <div class="titlebar">
         <h2 id="replay-heading">Packet replay</h2>
         <label class="filter" for="protocol">Show recordings
           <select id="protocol"><option value="all">All protocols</option><option value="modbus">Modbus</option><option value="dnp3">DNP3</option></select>
         </label>
       </div>
+      <div class="display">
       <p class="lead">Each row is one recording. Modbus and DNP3 are two ways industrial devices exchange messages. Open a recording to inspect the original packets.</p>
       <div class="table-scroll" role="region" aria-label="Recording results" tabindex="0">
         <table class="recordings"><caption class="sr">Results by recording. Pattern and rate alerts count one-second periods.</caption>
@@ -67,20 +71,21 @@
       <p class="note">A packet counts once even if it breaks two rules. Pattern and rate alerts count one-second periods. A dash means the recording was too short for those checks.</p>
       <p id="replay-observation"></p>
       <a href="https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab/blob/main/ATTRIBUTION.md">Who recorded this traffic?</a>
+      </div>
     </section>
 
     <section id="attack" aria-labelledby="attack-heading">
-      <div class="section-title"><h2 id="attack-heading">Which attack patterns showed up?</h2><a href="attack-ics-layer.json" download>Download the coverage map</a></div>
-      <p class="lead" id="attack-summary"></p><div id="techniques" class="techniques"></div>
+      <div class="titlebar"><h2 id="attack-heading">Which attack patterns showed up?</h2><a href="attack-ics-layer.json" download>Download the coverage map</a></div>
+      <div class="display"><p class="lead" id="attack-summary"></p><div id="techniques" class="techniques"></div></div>
     </section>
 
     <section id="evidence" aria-labelledby="evidence-heading">
-      <h2 id="evidence-heading">Check the evidence</h2>
-      <div class="evidence-list">
+      <div class="titlebar"><h2 id="evidence-heading">Check the evidence</h2></div>
+      <div class="display"><div class="evidence-list">
         <article><h3>A saved packet</h3><div><p id="local-summary"></p><a href="evidence/ollama-cold-restart.json">Read the local review</a></div></article>
         <article><h3>A missing sensor</h3><div><p id="repair-summary"></p><a href="https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab/pull/1">See the proposed fix</a></div></article>
         <article><h3>A blocked test card</h3><div><p>Cloudflare blocked a public test card number in both a question and a reply. The tests also checked that a repeated question used a saved answer and that requests over the limit were blocked.</p><a href="evidence/cloudflare-gateway-controls.json">Read the gateway test results</a></div></article>
-      </div>
+      </div></div>
     </section>
     <footer><span id="run-status">Loading results…</span><div><a id="run" href="https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab/actions/workflows/gridscope-ci.yml">See the checks on GitHub</a><a href="status.json">Download the data</a></div></footer>
   </main>

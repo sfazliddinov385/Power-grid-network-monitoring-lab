@@ -42,7 +42,11 @@ function showCaptures(rows, protocol) {
     const protocolName = family === "modbus" ? "Modbus" : family.toUpperCase();
     name.append(link(recordingNames[c.id] || file, repo + "/blob/main/tests/fixtures/research/" + c.id),
       node("small", protocolName));
-    tr.append(name, node("td", c.role === "positive" ? "Abnormal" : "Normal"),
+    const abnormal = c.role === "positive";
+    if (abnormal) tr.className = "abnormal";
+    const traffic = node("td");
+    traffic.append(node("span", abnormal ? "Abnormal" : "Normal", abnormal ? "state abnormal" : "state"));
+    tr.append(name, traffic,
       node("td", c.distinct_rule_frames), node("td", c.scored_windows ? c.confirmed_windows : "—"),
       node("td", c.scored_windows ? c.confirmed_rate_windows : "—"));
     body.append(tr);
@@ -52,14 +56,15 @@ function showCaptures(rows, protocol) {
 function render(data) {
   const {topology, replay, techniques, evidence} = data;
   window.renderCoverage(byId("sensor-map"), topology);
+  // The third item says whether the result needs attention; the page marks those rows.
   const metrics = [
-    [topology.covered + " of " + topology.total, "Connections with a sensor"],
-    [replay.detected + " of " + replay.positives, "Abnormal recordings flagged"],
-    [replay.false_alerts, "Alerts in " + replay.benign + " normal recordings"],
-    [replay.case_count, "Cases saved for review"]
+    [topology.covered + " of " + topology.total, "Connections with a sensor", topology.covered < topology.total],
+    [replay.detected + " of " + replay.positives, "Abnormal recordings flagged", replay.detected < replay.positives],
+    [replay.false_alerts, "Alerts in " + replay.benign + " normal recordings", replay.false_alerts > 0],
+    [replay.case_count, "Cases saved for review", false]
   ];
-  for (const [value, label] of metrics) {
-    const box = node("div", undefined, "metric");
+  for (const [value, label, attention] of metrics) {
+    const box = node("div", undefined, attention ? "metric abnormal" : "metric");
     box.append(node("strong", value), node("span", label));
     byId("metrics").append(box);
   }
@@ -79,7 +84,7 @@ function render(data) {
     "The check for unusual traffic patterns caught " + forest + " of those bursts. The check for a high request rate caught " +
     rate + " of " + floods.length + ".";
   const observed = techniques.filter(t => t.matches > 0).length;
-  byId("attack-summary").textContent = "MITRE ATT&CK is a catalog of ways people attack industrial systems. GridScope has rules for " +
+  byId("attack-summary").textContent = "MITRE ATT&CK is a catalog of ways people attack industrial systems. The lab has rules for " +
     techniques.length + " of those patterns. The recordings matched " + observed + ".";
   for (const t of [...techniques].sort((a,b) => b.matches - a.matches)) {
     const row = node("div", undefined, "tech");

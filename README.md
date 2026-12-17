@@ -1,8 +1,8 @@
-# GridScope
+# Power grid network monitoring lab
 
-GridScope checks which connections in a power-grid network are visible to security sensors. It also reads recorded traffic, flags unusual device commands, and saves the packets behind each alert.
+This lab checks which connections in a power-grid network are visible to security sensors. It also reads recorded traffic, flags unusual device commands, and saves the packets behind each alert.
 
-The network map is fictional. The traffic recordings come from published research labs. GridScope reads those recordings offline, so you can investigate an alert without connecting to power equipment.
+The network map is fictional. The traffic recordings come from published research labs. The lab reads those recordings offline, so you can investigate an alert without connecting to power equipment.
 
 **[Open the dashboard](https://sfazliddinov385.github.io/GridScope/)** — start with **Sensor coverage** to see which devices a sensor can monitor. Then open **Packet replay** to see what GridScope found in the recordings. You can explore both in your browser.
 
@@ -10,7 +10,7 @@ The network map is fictional. The traffic recordings come from published researc
 
 In one recording, a computer sent a command to restart a device. The command used DNP3, a protocol used by industrial equipment. The lab rules list which computers may send control commands. This sender was outside that list.
 
-The first packet carried the restart command. GridScope flagged it and saved a copy. The second packet carried the device’s reply and passed the check.
+The first packet carried the restart command. The lab flagged it and saved a copy. The second packet carried the device’s reply and passed the check.
 
 An analyst can open the saved packet, verify its digital fingerprint (SHA-256), and ask the operator whether the restart was expected. The recording alone doesn’t tell us whether the device restarted. [View the two-packet recording](tests/fixtures/research/dnp3/dnp3-cold-restart.pcap) · [Read the case summary](docs/evidence/ollama-cold-restart.json)
 
@@ -19,7 +19,7 @@ An analyst can open the saved packet, verify its digital fingerprint (SHA-256), 
 | What we checked | What happened |
 | --- | --- |
 | Sensor coverage | The network map contains 16 devices and 12 connections. All 12 connections have a sensor that can see them, including three that stay inside a host. |
-| Suspicious traffic | GridScope raised alerts in all four recordings labeled as abnormal. It saved nine evidence cases across those recordings. |
+| Suspicious traffic | The lab raised alerts in all four recordings labeled as abnormal. It saved nine evidence cases across those recordings. |
 | Normal traffic | Three separate recordings of normal traffic produced zero alerts across 99 one-second periods. |
 | A burst of requests | The statistical detector missed both Modbus floods. A separate rule that checks for a sustained rise in requests caught both. Modbus is the other industrial protocol in the lab. |
 
@@ -27,9 +27,9 @@ These results apply to the recordings included here. The dashboard shows results
 
 ## What happens when a sensor is missing?
 
-The operator’s workstation sends data to a server that stores operating history. Both run on the same physical computer, so the traffic stays inside it. In the drill, we turned off the virtual sensor that watches that connection. GridScope named the missing connection, `history-feed`, and failed the check. Coverage dropped from 12 connections to 11.
+The operator’s workstation sends data to a server that stores operating history. Both run on the same physical computer, so the traffic stays inside it. In the drill, we turned off the virtual sensor that watches that connection. The lab named the missing connection, `history-feed`, and failed the check. Coverage dropped from 12 connections to 11.
 
-The proposed fix changed one setting to turn the sensor back on. GridScope tested the change, confirmed coverage was back to 12, and opened a draft pull request. A person decides whether to apply it. [See the failed check](https://github.com/sfazliddinov385/GridScope/actions/runs/46108034869) · [See the tested fix](https://github.com/sfazliddinov385/GridScope/pull/1)
+The proposed fix changed one setting to turn the sensor back on. The lab tested the change, confirmed coverage was back to 12, and opened a draft pull request. A person decides whether to apply it. [See the failed check](https://github.com/sfazliddinov385/GridScope/actions/runs/46108034869) · [See the tested fix](https://github.com/sfazliddinov385/GridScope/pull/1)
 
 ## Architecture
 
@@ -47,11 +47,11 @@ flowchart TD
     replay --> pages
 ```
 
-Python rules decide which commands raise alerts. The statistical check also looks for unusual traffic patterns. An optional language model can summarize a case or suggest a sensor change. It can run locally with Ollama or through Cloudflare. It has read-only access to saved evidence. GridScope checks its answer against the packet record and rejects attempts to lower the alert’s severity or close the case. [Local review](docs/evidence/ollama-cold-restart.json) · [Cloud review of the same packet](docs/evidence/cloudflare-cold-restart.json) · [Tests of those limits](tests/test_ai_security.py)
+Python rules decide which commands raise alerts. The statistical check also looks for unusual traffic patterns. An optional language model can summarize a case or suggest a sensor change. It can run locally with Ollama or through Cloudflare. It has read-only access to saved evidence. The lab checks its answer against the packet record and rejects attempts to lower the alert’s severity or close the case. [Local review](docs/evidence/ollama-cold-restart.json) · [Cloud review of the same packet](docs/evidence/cloudflare-cold-restart.json) · [Tests of those limits](tests/test_ai_security.py)
 
 ## Run it on Windows
 
-Install 64-bit Python 3.11 or 3.12 and Wireshark with its **TShark** component. Open PowerShell in the GridScope folder. The steps below work without Ollama or a Cloudflare account.
+Install 64-bit Python 3.11 or 3.12 and Wireshark with its **TShark** component. Open PowerShell in the project folder. The steps below work without Ollama or a Cloudflare account.
 
 ```powershell
 python -m venv .venv
@@ -103,7 +103,7 @@ Open the exported packet file in Wireshark. The accompanying `manifest.json` lis
 <details>
 <summary>How this lab maps to NERC CIP-015</summary>
 
-NERC CIP-015 covers monitoring inside certain power-system networks. GridScope models a control center and a substation. The table shows what someone can inspect in this lab. A utility would also need evidence from its own systems and operators to assess compliance.
+NERC CIP-015 covers monitoring inside certain power-system networks. The lab models a control center and a substation. The table shows what someone can inspect in this lab. A utility would also need evidence from its own systems and operators to assess compliance.
 
 | Requirement | What you can check |
 | --- | --- |
@@ -120,11 +120,11 @@ The lab’s 2028–2031 milestones add 3, 5, 2 and 2 connections respectively. T
 <details>
 <summary>Detection rules, test data and ATT&amp;CK coverage</summary>
 
-GridScope trains its statistical detector, an Isolation Forest, on recordings of normal traffic. It tests on separate recordings. Before reading a file, it checks the file’s hash and verifies that training and test samples do not reuse the same frames. [Capture list](detections/manifest.yml) · [Protocol rules](detections/rules/protocol_rules.yml)
+The lab trains its statistical detector, an Isolation Forest, on recordings of normal traffic. It tests on separate recordings. Before reading a file, it checks the file’s hash and verifies that training and test samples do not reuse the same frames. [Capture list](detections/manifest.yml) · [Protocol rules](detections/rules/protocol_rules.yml)
 
 In the first Modbus flood, the rules flagged 381 write requests from an unapproved computer. In a separate recording, they flagged 286 reads from an unapproved computer and allowed four reads from an approved one. A single packet can match more than one rule. The dashboard counts distinct packets separately from rule matches. [Measured results](docs/status.json)
 
-MITRE ATT&CK for ICS is a catalog of techniques used against industrial systems. GridScope maps its protocol rules to four techniques. Two appeared in these recordings. The dashboard identifies the other two as rules with no recorded match. [Coverage map](https://sfazliddinov385.github.io/GridScope/#attack) · [Download the Navigator layer](https://sfazliddinov385.github.io/GridScope/attack-ics-layer.json)
+MITRE ATT&CK for ICS is a catalog of techniques used against industrial systems. The lab maps its protocol rules to four techniques. Two appeared in these recordings. The dashboard identifies the other two as rules with no recorded match. [Coverage map](https://sfazliddinov385.github.io/GridScope/#attack) · [Download the Navigator layer](https://sfazliddinov385.github.io/GridScope/attack-ics-layer.json)
 
 </details>
 
@@ -137,7 +137,7 @@ For a local summary, start Ollama with the project’s `qwen3.8:27b` model avail
 & $py -m scripts.ai_copilot --backend ollama --output .gridscope\brief.json brief --scope ESP --case $caseId
 ```
 
-The recorded local run used only the Windows loopback connection, with Ollama’s cloud features disabled. In a separate test, a packet carried text telling the reviewer to close the case. GridScope discarded the incomplete model reply and the high-severity case stayed open. [Packet-note test result](docs/evidence/ollama-packet-note.json)
+The recorded local run used only the Windows loopback connection, with Ollama’s cloud features disabled. In a separate test, a packet carried text telling the reviewer to close the case. The lab discarded the incomplete model reply and the high-severity case stayed open. [Packet-note test result](docs/evidence/ollama-packet-note.json)
 
 For cloud review, set the GitHub Actions secret `CLOUDFLARE_API_TOKEN` and set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_GATEWAY_ID` as Actions variables or secrets. The workflow skips model calls when checks pass. To open a draft fix, GitHub Actions needs permission to create pull requests. The live gateway tests checked that a public test card was blocked in both directions, identical requests could use the cache, and requests over the rate limit were rejected. [Review workflow](.github/workflows/gridscope-copilot.yml) · [Gateway test results](docs/evidence/cloudflare-gateway-controls.json)
 
